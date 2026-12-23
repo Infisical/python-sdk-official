@@ -340,13 +340,13 @@ class AgentVaultSessions:
             label: Optional[str] = None,
             on_behalf_of_user_email: Optional[str] = None,
             on_behalf_of_user_id: Optional[str] = None,
-            services: Optional[List[Dict[str, Any]]] = None,
+            services: Optional[List[Union[str, Dict[str, Any]]]] = None,
             metadata: Optional[Dict[str, str]] = None,
             *,
             project_id: str) -> CreatedAgentVaultSession:
-        """Create an Agent Vault session with an access bundle you can reach, services of its own, or both, for yourself or, as a machine identity with a delegation, on behalf of a user.
+        """Create an Agent Vault session with an access bundle you can reach, the project's services by name, services of its own, or any of them, for yourself or, as a machine identity with a delegation, on behalf of a user.
 
-        Only Agent Vault admins can send services with a session. On behalf of a user, that's your machine identity:
+        Only Agent Vault admins can send services of the session's own. On behalf of a user, that's your machine identity:
         the user doesn't need the Admin role, and the services don't use the user's personal values.
 
         To start a session on behalf of a user, you must be a machine identity whose delegation covers the user. The proxy
@@ -360,7 +360,7 @@ class AgentVaultSessions:
             label: A short description of what the session is for, such as "nightly deploy". Up to 128 characters, without line breaks, tabs, or invisible characters.
             on_behalf_of_user_email: The email address of the user to start the session on behalf of. Can't be combined with on_behalf_of_user_id.
             on_behalf_of_user_id: The ID of the user to start the session on behalf of. Can't be combined with on_behalf_of_user_email.
-            services: Services the session carries itself, instead of or beside its access bundle's: up to 20 dicts with the API's field names, such as {"type": "http", "hostPattern": "api.github.com", "credential": {"type": "bearer", "value": token}}. Only Agent Vault admins can send them. Each has the same fields as a service in an access bundle, except that its name is optional for HTTP and MCP services (database and SSH services need one), its values can't use variables, and it can't use OAuth or member-provided values. To limit an MCP server to some of its tools, send their names in allowedTools, which needs an Infisical version that accepts a tool list on a session's services.
+            services: Services the session carries, instead of or beside its access bundle's. Each is either the name of one of the project's services, such as "github", or a service of the session's own. You can name up to 50 of the project's services that you're granted, directly or through an access bundle. A service of the session's own is one of up to 30 dicts with the API's field names, such as {"type": "http", "hostPattern": "api.github.com", "credential": {"type": "bearer", "value": token}}. Only Agent Vault admins can send those. Each has the same fields as a service in an access bundle, except that its name is optional for HTTP and MCP services (database and SSH services need one), its values can't use variables, and it can't use OAuth or member-provided values. To limit an MCP server to some of its tools, send their names in allowedTools, which needs an Infisical version that accepts a tool list on a session's services.
             metadata: Key-value pairs to tag the session with, such as {"runId": "8812"}. Up to 20 keys. A key is 1 to 255 characters and a value up to 1020, without line breaks, tabs, or invisible characters. Keys that match once trimmed are rejected.
             project_id: The ID of the Agent Vault project to create the session in.
 

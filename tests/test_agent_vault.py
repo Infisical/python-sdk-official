@@ -558,6 +558,18 @@ def test_sessions_send_and_read_an_inline_mcp_servers_tool_list(api, agent_vault
     assert agent_vault.sessions.get(SESSION["id"]).services[0].allowedTools is None
 
 
+def test_sessions_send_the_projects_services_by_name_and_read_them(api, agent_vault, json_response):
+    named = {
+        "id": INLINE_SERVICE["id"], "name": "github", "description": None, "type": "http",
+        "hostPattern": "api.github.com", "isInline": False,
+    }
+    api.session.post.return_value = json_response({"session": dict(SESSION, token="token", services=[named])})
+    created = agent_vault.sessions.create(services=["github", "linear"], ttl="20m", project_id=PROJECT_ID)
+    assert api.session.post.call_args.kwargs["json"] == {"services": ["github", "linear"], "ttl": "20m", "projectId": PROJECT_ID}
+    assert created.services[0].isInline is False
+    assert (created.services[0].name, created.services[0].hostPattern) == ("github", "api.github.com")
+
+
 def test_access_bundles_list_grantees_reads_a_pending_organization_membership(api, agent_vault, json_response):
     grantee = dict({key: ON_BEHALF_OF[key] for key in ("type", "id", "username", "email", "firstName", "lastName")},
                    isOrgMembershipPending=True, grantedAt="2026-10-27T00:00:00.000Z")

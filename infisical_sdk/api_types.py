@@ -567,7 +567,7 @@ class AgentVaultSessionAccessBundle(BaseModel):
 
 @dataclass
 class AgentVaultInlineService(BaseModel):
-    """A service sent with an Agent Vault session, without its token, password or values. type is http, mcp, postgres, mysql or ssh, and the API returns only that type's fields: hostPattern, allowedMethods, allowedPathPrefixes, customHeaders and substitutions for http; serverUrl, transport, hostPattern, allowedTools and customHeaders for mcp; host, port, database and tls for postgres and mysql; host and port for ssh. allowedTools is None when an MCP server allows every tool, or when the Infisical version doesn't return it. Its nested settings, such as credential and tls, are left as the API returns them."""
+    """A service an Agent Vault session carries, without its token, password or values. isInline is False for one of the project's services that the session names, which has only id, name, description, type and hostPattern; True for a service sent with the session; and None from an Infisical version that doesn't return it, where every service was sent with the session. For a service sent with the session, type is http, mcp, postgres, mysql or ssh, and the API returns only that type's fields: hostPattern, allowedMethods, allowedPathPrefixes, customHeaders and substitutions for http; serverUrl, transport, hostPattern, allowedTools and customHeaders for mcp; host, port, database and tls for postgres and mysql; host and port for ssh. allowedTools is None when an MCP server allows every tool, or when the Infisical version doesn't return it. Its nested settings, such as credential and tls, are left as the API returns them."""
     id: str
     name: str
     type: str
@@ -585,6 +585,7 @@ class AgentVaultInlineService(BaseModel):
     database: Optional[str] = None
     tls: Optional[Dict[str, Any]] = None
     allowedTools: Optional[List[str]] = None
+    isInline: Optional[bool] = None
 
 @dataclass
 class AgentVaultSession(BaseModel):
