@@ -142,6 +142,9 @@ class InfisicalRequests:
             except ValueError:
                 error_data = {"message": response.text}
 
+            if not isinstance(error_data, dict):
+                error_data = {"message": response.text}
+
             raise APIError(
                 message=error_data.get("message", "Unknown error"),
                 status_code=response.status_code,
